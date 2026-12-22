@@ -1,0 +1,33 @@
+schema_version = "1.0.0"
+
+# Blender extension (≥ 4.2): installable by drag and drop of the .zip or from an
+# extensions repository. Keep `version` aligned with the Stream Deck plugin (manifest.json),
+# see tools/build_release.py. It is the only place that holds the version of the add-on.
+id = "bananadeck"
+version = "0.1.0"
+name = "BananaDeck"
+tagline = "Drive Blender from a Stream Deck (modes, views, shortcuts)"
+maintainer = "jaipasdblazz"
+type = "add-on"
+
+tags = ["System", "User Interface"]
+
+blender_version_min = "5.0.0"
+
+license = ["SPDX:GPL-3.0-or-later"]
+copyright = ["2026 jaipasdblazz"]
+website = "https://github.com/JaiPasDBlaZz/BlueBerry"
+support = "https://github.com/JaiPasDBlaZz/BlueBerry/issues"
+
+[permissions]
+network = "Local server; downloads the Stream Deck plugin on demand"
+files = "Installs the Stream Deck plugin and its “Blender” profile"
+clipboard = "Copies a setup command to paste into a terminal"
+
+[build]
+paths_exclude_pattern = [
+    "__pycache__/",
+    "/tests/",
+    ".*",
+    "*.zip",
+]

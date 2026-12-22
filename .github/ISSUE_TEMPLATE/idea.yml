@@ -1,0 +1,21 @@
+name: Idea
+description: Suggest a feature or an improvement.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What would you like to do?
+      description: The need first. What are you doing in Blender, and what gets in the way today?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How you imagine it. A sketch or a screenshot is welcome.
+  - type: textarea
+    id: others
+    attributes:
+      label: What you do meanwhile
+      description: Another way you found, or another program that does it well.

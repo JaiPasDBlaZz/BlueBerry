@@ -1,0 +1,27 @@
+[project]
+name = "blueberry"
+version = "0.1.0"
+description = "Blender add-on: read and drive Blender over WebSocket and HTTP"
+requires-python = ">=3.11"
+license = "GPL-3.0-or-later"
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff", "mypy", "fake-bpy-module", "numpy"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ANN"]
+# Blender's API hands out values of any type.
+ignore = ["ANN401"]
+
+[tool.ruff.lint.per-file-ignores]
+"blueberry/tests/*" = ["ANN"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+
+[tool.pytest.ini_options]
+testpaths = ["blueberry/tests"]
