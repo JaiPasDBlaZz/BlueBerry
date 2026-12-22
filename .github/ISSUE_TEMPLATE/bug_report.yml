@@ -1,0 +1,105 @@
+name: Bug report
+description: Something does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. For a security problem, do not open an issue: see [SECURITY.md](https://github.com/JaiPasDBlaZz/BlueBerry/blob/main/SECURITY.md).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens?
+      description: What you did, what you expected, and what you got instead. A screenshot helps.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. In Sculpt Mode, press…
+        2. …
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - macOS
+        - Linux
+    validations:
+      required: true
+  - type: input
+    id: os-version
+    attributes:
+      label: System version
+      description: On Linux, the distribution.
+      placeholder: Windows 11, macOS 15, Fedora 43…
+    validations:
+      required: true
+  - type: input
+    id: blender
+    attributes:
+      label: Blender version
+      description: On Linux, also say if it comes from Flathub.
+      placeholder: 5.3.1
+    validations:
+      required: true
+  - type: input
+    id: addon
+    attributes:
+      label: Add-on version
+      description: "In Blender, Edit ▸ Preferences ▸ Add-ons. Say which one you have: BananaDeck (Stream Deck ready) or BlueBerry (vanilla)."
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: plugin
+    attributes:
+      label: Plugin version
+      description: "Shown as “Plugin v…” in the add-on preferences, under Install everything. Leave it empty if you do not use a Stream Deck."
+      placeholder: 0.1.0
+    validations:
+      required: false
+  - type: dropdown
+    id: host
+    attributes:
+      label: Stream Deck software
+      options:
+        - Elgato Stream Deck
+        - OpenDeck
+        - None, I use the bridge alone
+    validations:
+      required: true
+  - type: input
+    id: host-version
+    attributes:
+      label: Stream Deck software version
+      description: With OpenDeck, also say if it comes from Flathub. Leave it empty if you do not use a Stream Deck.
+    validations:
+      required: false
+  - type: input
+    id: deck
+    attributes:
+      label: Stream Deck model
+      placeholder: XL, Standard, Mini, Plus, Neo…
+  - type: input
+    id: desktop
+    attributes:
+      label: "Linux only: desktop"
+      description: The desktop and its version, and Wayland or X11.
+      placeholder: KDE Plasma 6.8, Wayland
+  - type: input
+    id: keystrokes
+    attributes:
+      label: "Linux only: Keystrokes sent through"
+      description: "Copy the line shown in the settings of any key, under Plugin settings ▸ Keystrokes sent through. Press a Toggle mode or Shortcut key first: it is filled once a key has been sent."
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: "Messages of the add-on are in the terminal that started Blender (Windows: Window ▸ Toggle System Console). If a key is involved, add `logs/banana-deck.log` from the folder of the plugin."
+      render: text

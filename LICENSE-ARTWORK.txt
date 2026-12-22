@@ -1,0 +1,33 @@
+BlueBerry and BananaDeck logos and images
+
+Copyright (c) 2026 JaiPasDBlaZz. All rights reserved.
+
+This notice covers the files listed below. They are not covered by the
+license of the code (GPL-3.0-or-later, see LICENSE), nor by any Creative
+Commons license.
+
+  - assets/logo/blueberry.svg
+  - assets/extensions-platform/icon.png
+  - assets/extensions-platform/featured.png
+  - blueberry/streamdeck/logo.png
+
+The names BlueBerry and BananaDeck and these logos identify the official project.
+
+You may:
+
+  - copy and redistribute these files unmodified, as part of an unmodified
+    copy of this repository or of an official release;
+  - show the logos, unmodified, to refer to the official project, for
+    example in an article, a review, a video or a link.
+
+Without the written permission of JaiPasDBlaZz, you may not:
+
+  - modify these files, or make other works from them;
+  - use them in another project or product, or sell them;
+  - distribute them with a modified version of the software: a fork that
+    is distributed to others must replace them and take another name;
+  - use them in a way that suggests that another project, product or
+    service is BlueBerry or BananaDeck, or is endorsed by its author.
+
+To ask for permission, open an issue on the repository or write to
+JaiPasDBlaZz on GitHub: https://github.com/JaiPasDBlaZz
