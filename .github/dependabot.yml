@@ -1,0 +1,19 @@
+# Dependabot opens a pull request when a package of the web client or a GitHub action has a new
+# version. One grouped pull request per kind, once a week; security fixes come as soon as they
+# exist. The add-on itself has no Python dependency to follow.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /Client-web-v2
+    schedule:
+      interval: weekly
+    groups:
+      web-client:
+        patterns: ["*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

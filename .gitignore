@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Built by tools/build_release.py
+dist/
+blueberry.zip
+
+# Tools and editors
+.claude/
+.idea/
+.vscode/
+.DS_Store

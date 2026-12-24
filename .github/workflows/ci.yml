@@ -1,0 +1,190 @@
+# On Linux, Windows and macOS: the tests, then BlueBerry built, installed and started in a real
+# Blender. On a release, BlueBerry-<v>.zip is attached to it, and the release becomes the latest
+# one: the websites link to releases/latest/download/, so they serve it at once. BlueBerry holds
+# no update code: its updates come from extensions.blender.org.
+#
+# An add-on built on the bridge (blueberry/core/integration.py) lives in its own repository,
+# which builds it from the sources of this one at the same tag. The `downstream` job runs the
+# tests of those add-ons against this bridge before anything is published: a change here that
+# breaks one of them stops the release.
+name: CI
+
+# When a release is published, and nothing else: no run on a push or on a pull request (those of
+# Dependabot included). By hand from the Actions tab, to check before a release.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run at a time for a tag or a branch, and one that started is left to finish.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash  # Git Bash on Windows
+
+jobs:
+  tests:
+    name: Tests (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.11"]  # the one in Blender 5.0, the oldest supported
+        include:
+          - os: ubuntu-latest
+            python: "3.13"  # the one in Blender 5.3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install pytest ruff mypy fake-bpy-module numpy
+      - run: python -m ruff check .
+      - run: python -m pytest -q
+
+  blender:
+    name: BlueBerry (${{ matrix.os }}, Blender ${{ matrix.blender }})
+    needs: tests
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # SHA-256: https://download.blender.org/release/Blender<x.y>/blender-<x.y.z>.sha256
+        include:
+          # Oldest version supported (blender_version_min in blender_manifest.toml)
+          - os: ubuntu-latest
+            blender: 5.0.1
+            archive: blender-5.0.1-linux-x64.tar.xz
+            sha256: 8019580ee1b7262e505f4196a00237ccf743c88d205b38d34201510676e60b09
+            exe: blender-5.0.1-linux-x64/blender
+          - os: windows-latest
+            blender: 5.0.1
+            archive: blender-5.0.1-windows-x64.zip
+            sha256: 921d77f6c505a35b2c2f6e67d4ad1c10b72418338ba0e0d3ea7f582a5e5fe46e
+            exe: blender-5.0.1-windows-x64/blender.exe
+          - os: macos-latest  # Apple Silicon: Blender 5 has no Intel build
+            blender: 5.0.1
+            archive: blender-5.0.1-macos-arm64.dmg
+            sha256: 102a81ddee5346c96339c6a529069a2d52df05f330eb9bfd431c8dd79fb4afb6
+            exe: Blender.app/Contents/MacOS/Blender
+          # Latest version: its .zip file is the one published
+          - os: ubuntu-latest
+            blender: 5.3.1
+            archive: blender-5.3.1-linux-x64.tar.xz
+            sha256: 32949925325bb85ee4273ea4c05841aa7abad81c5549c1543409f6824bc182fe
+            exe: blender-5.3.1-linux-x64/blender
+            publish: true
+    env:
+      ARCHIVE: ${{ matrix.archive }}
+      # Read by tools/build_release.py and tools/smoke_test.py
+      BLENDER_BIN: ${{ github.workspace }}/.blender/${{ matrix.exe }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Blender from the cache
+        id: cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .blender
+          key: ${{ matrix.archive }}
+      - name: Download Blender
+        if: steps.cache.outputs.cache-hit != 'true'
+        env:
+          VERSION: ${{ matrix.blender }}
+          SHA256: ${{ matrix.sha256 }}
+        run: |
+          mkdir -p .blender
+          target="$PWD/.blender"
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o "$ARCHIVE" "https://download.blender.org/release/Blender${VERSION%.*}/$ARCHIVE"
+          # The sha256sum of macOS has other options
+          if [ "$RUNNER_OS" = macOS ]; then sha=(shasum -a 256); else sha=(sha256sum); fi
+          echo "$SHA256  $ARCHIVE" | "${sha[@]}" --check
+          case "$ARCHIVE" in
+            *.tar.xz) tar -xf "$ARCHIVE" -C "$target" ;;
+            *.zip) python -m zipfile -e "$ARCHIVE" "$target" ;;  # no unzip on Windows
+            *.dmg)
+              hdiutil attach -nobrowse -readonly -mountpoint "$PWD/blender-dmg" "$ARCHIVE"
+              cp -R blender-dmg/Blender.app "$target/"
+              hdiutil detach "$PWD/blender-dmg" || true
+              ;;
+          esac
+          rm "$ARCHIVE"
+      - name: Libraries Blender needs
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgl1 libice6 libsm6 libxfixes3 libxi6 libxkbcommon0 libxrender1 libxxf86vm1
+      - name: Blender version
+        run: '"$BLENDER_BIN" --version'
+      - name: Build
+        run: python tools/build_release.py
+      - name: Install and start it in Blender
+        run: python tools/smoke_test.py dist/BlueBerry-*.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: matrix.publish
+        with:
+          name: blender-addons
+          path: dist/*.zip
+          if-no-files-found: error
+
+  # The add-ons built on this bridge keep their code and their tests in their own repository.
+  # Their Python tests run here against the bridge about to be published.
+  downstream:
+    name: Add-on built on the bridge (${{ matrix.repository }})
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        repository: [JaiPasDBlaZz/BananaDeck]
+    env:
+      BLUEBERRY: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ matrix.repository }}
+          path: downstream
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: python -m pip install pytest fake-bpy-module numpy
+      - run: python -m pytest -q
+        working-directory: downstream
+
+  release:
+    name: Attach to the release
+    if: github.event_name == 'release'
+    needs: [blender, downstream]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: blender-addons
+          path: dist
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          # The same file under a name without the version, for a link that never changes:
+          # releases/latest/download/BlueBerry.zip (the websites, the README).
+          cp dist/BlueBerry-[0-9]*.zip dist/BlueBerry.zip
+          gh release upload "$TAG" dist/*.zip --repo "$GITHUB_REPOSITORY" --clobber
+          # A release published as a pre-release becomes the latest one here, now that its files
+          # are attached: the websites never link to a release without them.
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --prerelease=false --latest

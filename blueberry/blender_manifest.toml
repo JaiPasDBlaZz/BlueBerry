@@ -1,0 +1,32 @@
+schema_version = "1.0.0"
+
+# Blender extension (≥ 4.2): installable by drag and drop of the .zip or from an
+# extensions repository. It is the only place that holds the version of the add-on
+# (tools/build_release.py reads it).
+id = "blueberry"
+version = "0.1.3"
+name = "BlueBerry"
+tagline = "Read and drive Blender over WebSocket and HTTP"
+maintainer = "jaipasdblazz"
+type = "add-on"
+
+tags = ["System", "User Interface"]
+
+blender_version_min = "5.0.0"
+
+license = ["SPDX:GPL-3.0-or-later"]
+copyright = ["2026 jaipasdblazz"]
+website = "https://github.com/JaiPasDBlaZz/BlueBerry"
+support = "https://github.com/JaiPasDBlaZz/BlueBerry/issues"
+
+[permissions]
+network = "Local WebSocket and HTTP server"
+files = "Reads brush libraries, runs the scripts clients ask for"
+
+[build]
+paths_exclude_pattern = [
+    "__pycache__/",
+    "/tests/",
+    ".*",
+    "*.zip",
+]

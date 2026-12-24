@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a vulnerability
+    url: https://github.com/JaiPasDBlaZz/BlueBerry/security/advisories/new
+    about: Privately, never in a public issue.
+  - name: BananaDeck
+    url: https://github.com/JaiPasDBlaZz/BananaDeck/issues/new/choose
+    about: The add-on named BananaDeck in Blender, and everything about the Stream Deck.
